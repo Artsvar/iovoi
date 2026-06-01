@@ -1,0 +1,128 @@
+📄 Product Requirements Document (PRD) - IOVOI MVP
+Versión: 1.1 | Estado: Actualizado | Proyecto: Plugin WordPress + Fluent Forms
+Desarrollador: Salvador | Cliente Piloto: Condominio 300 unidades
+1. 🎯 Objetivo del Producto (Actualizado)
+Desarrollar un plugin modular (iovoi) para WordPress que digitalice la administración financiera básica de condominios, aprovechando Fluent Forms Pro para la captura de datos, eliminando la necesidad de crear formularios personalizados desde cero.
+Ventajas de usar Fluent Forms Pro:
+✅ Reducción de tiempo de desarrollo (no creamos formularios HTML/PHP desde cero)
+✅ UI/UX profesional y responsive out-of-the-box
+✅ Validaciones, condicionales y cálculos automáticos incluidos
+✅ Front-end submissions sin necesidad de acceder al wp-admin
+✅ Integración con pagos (para futura versión Pro)
+✅ Exportación a Excel/PDF nativa
+2. 📦 Alcance del MVP (Actualizado con Fluent Forms)
+✅ IN-SCOPE (Lo que SÍ haremos ahora)
+Gestión de Unidades
+Alta manual vía Fluent Form en front-end o back-end
+Importación masiva CSV (para las 300 unidades iniciales)
+Registro de Ingresos (Cobranza) - CON FLUENT FORMS
+Formulario: iovoi_income_form
+Campos: Folio (auto), Fecha, Unidad (dropdown search), Concepto (radio), Monto, Método de pago, Mes que cubre
+Validaciones: Monto > 0, Unidad seleccionada, Fecha no futura
+Post-Submit: Crear CPT iovoi_income + generar PDF de comprobante
+Folio automático: Hook fluentform/submitted incrementa contador
+Registro de Egresos (Gastos) - CON FLUENT FORMS
+Formulario: iovoi_expense_form
+Campos: Fecha, Categoría (select), Proveedor, Monto, Descripción, Upload de comprobante
+Post-Submit: Crear CPT iovoi_expense + guardar imagen en media library
+Portal Residente - CON FLUENT FORMS
+Formulario de consulta: [fluentform id="residente_consulta"]
+Residente ingresa número de unidad + email
+Si coincide, muestra estado de cuenta (shortcode dinámico)
+Formulario de pago (futuro): Preparado para integrar pasarela en versión Pro
+Cierre de Mes (Reportes)
+Sin cambios: Generación automática de PDF con totales
+Nuevo: Exportación directa desde Fluent Forms a Excel para auditoría
+Licenciamiento
+Validación contra servidor central (Fluent Cart)
+3. 🏗 Arquitectura de Datos (Actualizada)
+Integración Fluent Forms → CPTs
+123456789101112131415
+CPTs (Sin cambios)
+iovoi_unit (Unidades)
+iovoi_income (Ingresos)
+iovoi_expense (Egresos)
+4. 🛠 Requerimientos Funcionales por Módulo (Actualizado)
+Módulo 1: Formularios Fluent Forms
+Formulario A: Registro de Ingresos (iovoi_income_form)
+Configuración:
+Tipo: Front-end + Back-end (shortcode [fluentform id="X"])
+Campos:
+unidad_id (Select con búsqueda AJAX - populate desde iovoi_unit)
+fecha_pago (Date picker, default hoy)
+concepto (Radio: Cuota Mantenimiento | Tag | Convenio | Extra)
+monto (Number, min 0.01, step 0.01)
+metodo_pago (Select: Efectivo | Transferencia | Tarjeta)
+mes_cubre (Select: Enero-Diciembre + Año)
+referencia (Text opcional - número de transferencia)
+folio (Hidden - se genera auto en el hook)
+Hooks necesarios:
+php
+12
+Formulario B: Registro de Egresos (iovoi_expense_form)
+Configuración:
+Campos:
+fecha (Date picker)
+categoria (Select: Seguridad | Insumos | Agua | Luz | Jardinería | Mantenimiento | Admin | Otro)
+proveedor (Text)
+monto (Number)
+descripcion (Textarea)
+comprobante (File upload - solo imágenes/PDF)
+Hooks:
+php
+1
+Formulario C: Consulta Residente (iovoi_resident_lookup)
+Configuración:
+Campos:
+unidad_numero (Text - ej. "Casa 12" o "A-101")
+email (Email)
+Validación:
+Busca en iovoi_unit si existe coincidencia
+Si sí → Muestra shortcode con estado de cuenta
+Si no → Error "Unidad no encontrada"
+Shortcode dinámico:
+php
+1
+Módulo 2: Dashboard del Administrador
+Widgets con datos reales (sin cambios)
+Nuevo: Shortcodes de Fluent Forms embebidos:
+12
+Módulo 3: Migración y CSV
+Herramienta de importación: Sin cambios
+Exportación: Aprovechar export nativo de Fluent Forms para auditoría
+Módulo 4: Cierre de Mes (Reportes)
+Sin cambios en lógica
+Mejora: Fluent Forms puede generar reportes intermedios sin código
+5. UX/UI con Fluent Forms
+Flujo de Registro de Pago (Admin)
+123456789101112
+Flujo de Consulta (Residente)
+1234567
+6. 🔧 Configuración Técnica de Fluent Forms
+Hooks Personalizados Necesarios
+php
+123456789101112
+Integración con CPTs
+php
+1234567891011121314151617
+7. 🚀 Roadmap Actualizado (Más Rápido)
+Semana 1: Estructura + Fluent Forms
+Configurar Repo GitHub (iovoi)
+Crear CPTs (iovoi_unit, iovoi_income, iovoi_expense)
+Crear formularios en Fluent Forms Pro (3 formularios)
+Configurar hooks de integración Form → CPT
+Semana 2: Lógica de Negocio
+Sistema de folios automáticos (hook pre-submit)
+Populate dinámico de unidades (AJAX)
+Validaciones personalizadas
+Dashboard con widgets
+Semana 3: Reportes y Portal
+Cierre de mes (cálculos + PDF)
+Shortcode [iovoi_estado_cuenta]
+Formulario de consulta de residentes
+Exportación a Excel
+Semana 4: Testing y Piloto
+Importar 300 unidades
+Probar flujos completos con tu amiga
+Ajustes UX basados en feedback
+Capacitación en TutorLMS
